@@ -1,0 +1,113 @@
+function getLastRowWithData(sheet, col) {
+  var values = sheet.getRange(col + ":" + col).getValues();
+  for (var i = values.length - 1; i >= 0; i--) {
+    if (values[i][0] !== "" && values[i][0] !== null) {
+      return i + 1; // index array ke nomor row
+    }
+  }
+  return 1; // kalau kolom kosong total
+}
+
+function simpanDataInputVertical() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var form = ss.getSheetByName("Form Input");
+
+  var today = new Date();
+  var onlyDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+  // Bayar
+  var anakBayar = form.getRange("B2").getValue();
+  var nominal = form.getRange("B3").getValue();
+  var rekening = form.getRange("B4").getValue();
+
+  // Jadwal
+  var jadwalAnak = form.getRange("B6").getValue();
+  var jatuhTempo = form.getRange("B7").getValue();
+  var statusJadwal = form.getRange("B8").getValue();
+  var pengajarJadwal = form.getRange("B9").getValue();
+
+  // Laporan
+  var pengajarLaporan = form.getRange("B11").getValue();
+  var anakLaporan = form.getRange("B12").getValue();
+  var jumlahPertemuan = form.getRange("B13").getValue();
+  var periode = form.getRange("B14").getValue();
+  var kurikulum = form.getRange("B15").getValue();
+
+  // Pertemuan Selesai
+  var pengajarSelesai = form.getRange("B17").getValue();
+  var anakSelesai = form.getRange("B18").getValue();
+  var statusFollup = form.getRange("B19").getValue();
+
+  // Job To Do
+  var anakPengajarJob = form.getRange("B21").getValue();
+  var keterangan = form.getRange("B22").getValue();
+  var statusJob = form.getRange("B23").getValue();
+
+  // pastikan status boolean (jika kosong → false)
+  if (statusJadwal === "" || statusJadwal === null) { statusJadwal = false; }
+  if (statusFollup === "" || statusFollup === null) { statusFollup = false; }
+  if (statusJob === "" || statusJob === null) { statusJob = false; }
+
+  // Simpan ke tabel Bayar
+  if (anakBayar || nominal || rekening) {
+    var sheetBayar = ss.getSheetByName("Bayar");
+    var lastRowBayar = getLastRowWithData(sheetBayar, "A") + 1;
+    sheetBayar.getRange(lastRowBayar, 1).setValue(onlyDate);
+    sheetBayar.getRange(lastRowBayar, 2).setValue(anakBayar);
+    sheetBayar.getRange(lastRowBayar, 3).setValue(nominal);
+    sheetBayar.getRange(lastRowBayar, 4).setValue(rekening);
+  }
+
+  // Simpan ke tabel Jadwal
+  if (jadwalAnak || jatuhTempo || statusJadwal||pengajarJadwal) {
+    var sheetJadwal = ss.getSheetByName("Jadwal");
+    var lastRowJadwal = getLastRowWithData(sheetJadwal, "A") + 1;
+    sheetJadwal.getRange(lastRowJadwal, 1).setValue(onlyDate);
+    sheetJadwal.getRange(lastRowJadwal, 2).setValue(jadwalAnak);
+    sheetJadwal.getRange(lastRowJadwal, 3).setValue(jatuhTempo);
+    sheetJadwal.getRange(lastRowJadwal, 4).insertCheckboxes();
+    sheetJadwal.getRange(lastRowJadwal, 4).setValue(statusJadwal);
+    sheetJadwal.getRange(lastRowJadwal, 5).setValue(pengajarJadwal);
+  }
+
+  // Simpan ke tabel Laporan
+  if (pengajarLaporan || anakLaporan || jumlahPertemuan || periode || kurikulum) {
+    var sheetLaporan = ss.getSheetByName("Laporan");
+    var lastRowLaporan = getLastRowWithData(sheetLaporan, "A") + 1;
+    sheetLaporan.getRange(lastRowLaporan, 1).setValue(onlyDate);
+    sheetLaporan.getRange(lastRowLaporan, 2).setValue(pengajarLaporan);
+    sheetLaporan.getRange(lastRowLaporan, 3).setValue(anakLaporan);
+    sheetLaporan.getRange(lastRowLaporan, 4).setValue(jumlahPertemuan);
+    sheetLaporan.getRange(lastRowLaporan, 5).setValue(periode);
+    sheetLaporan.getRange(lastRowLaporan, 6).setValue(kurikulum);
+  }
+
+  // Simpan ke tabel Pertemuan Selesai
+  if (pengajarSelesai || anakSelesai || statusFollup) {
+    var sheetSelesai = ss.getSheetByName("Pertemuan Selesai");
+    var lastRowSelesai = getLastRowWithData(sheetSelesai, "A") + 1;
+    sheetSelesai.getRange(lastRowSelesai, 1).setValue(onlyDate);
+    sheetSelesai.getRange(lastRowSelesai, 2).setValue(pengajarSelesai);
+    sheetSelesai.getRange(lastRowSelesai, 3).setValue(anakSelesai);
+    sheetSelesai.getRange(lastRowSelesai, 4).insertCheckboxes();
+    sheetSelesai.getRange(lastRowSelesai, 4).setValue(statusFollup);
+  }
+
+  // Simpan ke tabel Job To Do
+  if (anakPengajarJob || keterangan || statusJob) {
+    var sheetJob = ss.getSheetByName("Job To Do");
+    var lastRowJob = getLastRowWithData(sheetJob, "A") + 1;
+    sheetJob.getRange(lastRowJob, 1).setValue(onlyDate);
+    sheetJob.getRange(lastRowJob, 2).setValue(anakPengajarJob);
+    sheetJob.getRange(lastRowJob, 3).setValue(keterangan);
+    sheetJob.getRange(lastRowJob, 4).insertCheckboxes();
+    sheetJob.getRange(lastRowJob, 4).setValue(statusJob);
+  }
+
+  // Hapus input setelah disimpan
+  form.getRange("B2:B4").clearContent();
+  form.getRange("B6:B9").clearContent();
+  form.getRange("B11:B15").clearContent();
+  form.getRange("B17:B19").clearContent();
+  form.getRange("B21:B23").clearContent();
+}
